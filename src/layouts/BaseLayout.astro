@@ -15,6 +15,11 @@ const base = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 const pageUrl = new URL(base, Astro.site).href;
+const analytics = {
+  tracker: "https://xxxxyu.github.io/js/analytics-track.js",
+  endpoint: "https://analytics.xxxxyu.com",
+  dashboard: "https://xxxxyu.github.io/analytics/?site=oxygen",
+};
 const version = (file: string) => createHash("sha256").update(readFileSync(new URL(`../../public/${file}`, import.meta.url))).digest("hex").slice(0, 12);
 const socialImage = new URL(`${base}social-card.png?v=${version("social-card.png")}`, Astro.site).href;
 const scanningFonts = process.env.OXYGEN_FONT_SCAN === "1";
@@ -70,10 +75,22 @@ const fontConfig = JSON.stringify({
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon-32.png?v=${version("favicon-32.png")}`} />
     <link rel="apple-touch-icon" sizes="180x180" href={`${base}apple-touch-icon.png?v=${version("apple-touch-icon.png")}`} />
     <title>{title}</title>
+    {base === "/OxyGen/" && !scanningFonts && (
+      <script is:inline async fetchpriority="low" referrerpolicy="no-referrer" src={analytics.tracker} data-site-url={pageUrl} data-endpoint={analytics.endpoint}></script>
+    )}
   </head>
   <body>
     <slot />
+    <footer class="page site-footer"><a href={analytics.dashboard}>Traffic statistics</a></footer>
     {!scanningFonts && <script type="application/json" id="font-config" is:inline set:html={fontConfig} />}
     {!scanningFonts && <script is:inline set:html={fontBootstrap} />}
   </body>
 </html>
+
+<style>
+  .site-footer {
+    padding-block: 0 24px;
+    color: var(--muted);
+    font: 14px/1.5 var(--sans);
+  }
+</style>
